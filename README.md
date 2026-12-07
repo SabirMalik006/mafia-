@@ -1,36 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mafia — Premium Party Game
 
-## Getting Started
+A lightweight, mobile-first Mafia social deduction game for friends playing in person.
 
-First, run the development server:
+- Host creates a game, configures roles, and shares one link.
+- Players open the link, pick a name, and join with a private identity.
+- When the host starts the game, roles are assigned randomly on the server.
+- Every player taps their own card to privately reveal their role — nobody else can see it.
+
+## Stack
+
+- Next.js (App Router) + TypeScript
+- Tailwind CSS v4
+- MongoDB Atlas + Mongoose
+- Lucide React + Framer Motion
+- Deployed on Vercel
+
+## Local Development
 
 ```bash
+npm install
+cp .env.example .env.local   # set MONGODB_URI to your Atlas connection string
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start dev server |
+| `npm run build` | Production build |
+| `npm run start` | Serve production build |
+| `npm run lint` | ESLint |
 
-## Learn More
+## Deploy to Vercel
 
-To learn more about Next.js, take a look at the following resources:
+1. Push this repository to GitHub.
+2. Create a project on [Vercel](https://vercel.com) and import the repo.
+3. Create a free cluster on [MongoDB Atlas](https://www.mongodb.com/atlas).
+   - Add a database user and allow network access (0.0.0.0/0 for Vercel, or Vercel's IPs).
+   - Create a database named `mafia`.
+4. In Vercel → Project → Settings → Environment Variables, add:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   | Name | Value |
+   | --- | --- |
+   | `MONGODB_URI` | your Atlas connection string |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+5. Deploy. Vercel picks up `npm run build` automatically.
 
-## Deploy on Vercel
+## How It Works
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Route | Purpose |
+| --- | --- |
+| `/` | Landing page |
+| `/create` | Host creates a game |
+| `/join` | Join with a code or link |
+| `/game/[gameId]` | Public join link shared with players |
+| `/host/[gameId]` | Host control room (player list, roles, start) |
+| `/play/[gameId]` | A player's private return link |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Security Notes
+
+- Host and player access tokens are random 24-byte values; only SHA-256 hashes are stored in MongoDB.
+- Role assignments are created exclusively in server-side API routes and are returned only to the player whose token matches that player.
+- The players API never returns roles or tokens — only `playerId` and `displayName`.
+- Player identity is keyed by `playerId` + `accessTokenHash`, never by display name, so renaming never changes identity.

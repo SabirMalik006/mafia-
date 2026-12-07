@@ -1,26 +1,82 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-void: #0a090c;
+  --color-abyss: #100d15;
+  --color-panel: #17131f;
+  --color-raised: #1f1929;
+  --color-edge: #2e2639;
+  --color-mist: #a49bb8;
+  --color-bone: #f2eef8;
+  --color-plum: #8b5cf6;
+  --color-plum-deep: #6d28d9;
+  --color-blood: #e11d48;
+  --color-blood-deep: #9f1239;
+  --font-display: var(--font-cinzel, ui-serif, Georgia, serif);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  body {
+    background-color: var(--color-void);
+    color: var(--color-bone);
+    font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+    background-image:
+      radial-gradient(900px 500px at 85% -10%, rgba(139, 92, 246, 0.16), transparent 60%),
+      radial-gradient(700px 420px at -10% 20%, rgba(225, 29, 72, 0.12), transparent 55%);
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    background: rgba(139, 92, 246, 0.4);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@utility glass {
+  background: linear-gradient(160deg, rgba(31, 25, 41, 0.9), rgba(23, 19, 31, 0.75));
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(10px);
+}
+
+@utility sheen {
+  position: relative;
+  overflow: hidden;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      120deg,
+      transparent 30%,
+      rgba(255, 255, 255, 0.05) 50%,
+      transparent 70%
+    );
+    pointer-events: none;
+  }
+}
+
+@utility text-gradient {
+  background: linear-gradient(92deg, #f2eef8 0%, #c4b5fd 45%, #fda4af 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@utility fade-up {
+  animation: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }

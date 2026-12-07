@@ -1,0 +1,58 @@
+export type Team = "mafia" | "town" | "neutral";
+
+export type GameStatus = "lobby" | "started" | "completed";
+
+export type RoleConfig = {
+  name: string;
+  count: number;
+  team: Team;
+  description: string;
+  ability: string;
+};
+
+export type AssignedRole = {
+  name: string;
+  team: Team;
+  description: string;
+  ability: string;
+};
+
+export type PlayerSummary = {
+  playerId: string;
+  displayName: string;
+  joinedAt: string;
+};
+
+export type PublicGame = {
+  gameId: string;
+  name: string;
+  status: GameStatus;
+  playerCount: number;
+  maxPlayers: number;
+};
+
+export type HostGame = PublicGame & {
+  hostName: string;
+  roleConfiguration: RoleConfig[];
+  autoFillCivilians: boolean;
+};
+
+export type CreateGameResponse = {
+  gameId: string;
+  hostToken: string;
+};
+
+export type JoinGameResponse = {
+  gameId: string;
+  playerId: string;
+  displayName: string;
+  accessToken: string;
+};
+
+export type RoleResponse = {
+  role: AssignedRole | null;
+};
+
+export type ApiError = {
+  error: string;
+};
