@@ -34,7 +34,6 @@ export async function GET(request: Request, ctx: Ctx): Promise<Response> {
       status: game.status,
       playerCount: game.playerIds.length,
       maxPlayers: game.maxPlayers,
-      allowGalleryUpload: game.allowGalleryUpload ?? true,
     };
 
     const token = bearerToken(request);
@@ -59,7 +58,6 @@ type PatchBody = {
   maxPlayers?: number;
   roleConfiguration?: RoleConfig[];
   autoFillCivilians?: boolean;
-  allowGalleryUpload?: boolean;
 };
 
 export async function PATCH(request: Request, ctx: Ctx): Promise<Response> {
@@ -100,9 +98,6 @@ export async function PATCH(request: Request, ctx: Ctx): Promise<Response> {
     if (body.autoFillCivilians !== undefined) {
       update.autoFillCivilians = Boolean(body.autoFillCivilians);
     }
-    if (body.allowGalleryUpload !== undefined) {
-      update.allowGalleryUpload = Boolean(body.allowGalleryUpload);
-    }
 
     if (Object.keys(update).length === 0) return apiError("Nothing to update.");
 
@@ -115,7 +110,6 @@ export async function PATCH(request: Request, ctx: Ctx): Promise<Response> {
       status: game.status,
       playerCount: game.playerIds.length,
       maxPlayers: game.maxPlayers,
-      allowGalleryUpload: game.allowGalleryUpload ?? true,
       hostName: game.hostName,
       roleConfiguration: game.roleConfiguration as RoleConfig[],
       autoFillCivilians: game.autoFillCivilians,

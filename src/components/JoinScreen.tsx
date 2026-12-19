@@ -248,12 +248,7 @@ export default function JoinScreen({ gameId }: Props) {
               Add your photo so the host knows who&apos;s at the table.
             </p>
 
-            <PhotoCapture
-              photo={photo}
-              onChange={setPhoto}
-              disabled={busy}
-              allowGallery={game?.allowGalleryUpload ?? true}
-            />
+            <PhotoCapture photo={photo} onChange={setPhoto} disabled={busy} />
 
             {game && game.status !== "lobby" ? (
               <p className="rounded-xl border border-blood/40 bg-blood/10 px-4 py-3 text-center text-sm text-blood">

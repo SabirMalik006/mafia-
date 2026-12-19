@@ -38,7 +38,6 @@ export default function HostDashboard({ gameId, hostToken }: Props) {
   const [copied, setCopied] = useState(false);
   const [config, setConfig] = useState<RoleConfig[]>([]);
   const [autoFill, setAutoFill] = useState(true);
-  const [allowGallery, setAllowGallery] = useState(true);
   const [gameName, setGameName] = useState("");
   const [maxPlayers, setMaxPlayers] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -77,7 +76,6 @@ export default function HostDashboard({ gameId, hostToken }: Props) {
         loadedRef.current = true;
         setConfig(info.roleConfiguration);
         setAutoFill(info.autoFillCivilians);
-        setAllowGallery(info.allowGalleryUpload ?? true);
         setGameName(info.name);
         setMaxPlayers(info.maxPlayers);
       }
@@ -145,13 +143,11 @@ export default function HostDashboard({ gameId, hostToken }: Props) {
           maxPlayers,
           roleConfiguration: config,
           autoFillCivilians: autoFill,
-          allowGalleryUpload: allowGallery,
         },
       });
       setGame(updated);
       setConfig(updated.roleConfiguration);
       setAutoFill(updated.autoFillCivilians);
-      setAllowGallery(updated.allowGalleryUpload ?? true);
       setGameName(updated.name);
       setMaxPlayers(updated.maxPlayers);
       loadedRef.current = true;
@@ -454,31 +450,6 @@ export default function HostDashboard({ gameId, hostToken }: Props) {
               <span
                 className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${
                   autoFill ? "left-[22px]" : "left-0.5"
-                }`}
-              />
-            </button>
-          </div>
-
-          <div className="mb-4 flex items-center justify-between rounded-xl border border-edge bg-abyss/60 px-3 py-3">
-            <div>
-              <p className="text-sm font-medium text-bone">Gallery Photo Option</p>
-              <p className="text-xs text-mist">
-                Show &quot;From Gallery&quot; next to &quot;Take Photo&quot; on the join screen.
-                Turn off to allow camera photos only.
-              </p>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={allowGallery}
-              onClick={() => setAllowGallery((v) => !v)}
-              className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-                allowGallery ? "bg-plum" : "bg-edge"
-              }`}
-            >
-              <span
-                className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${
-                  allowGallery ? "left-[22px]" : "left-0.5"
                 }`}
               />
             </button>

@@ -1,24 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Camera, Image as ImageIcon, RefreshCw, UserRound, X } from "lucide-react";
+import { Camera, RefreshCw, UserRound, X } from "lucide-react";
 import { compressImage, type CompressedPhoto } from "@/lib/client";
 
 type Props = {
   photo: CompressedPhoto | null;
   onChange: (photo: CompressedPhoto | null) => void;
   disabled?: boolean;
-  allowGallery?: boolean;
 };
 
-export default function PhotoCapture({
-  photo,
-  onChange,
-  disabled,
-  allowGallery = true,
-}: Props) {
+export default function PhotoCapture({ photo, onChange, disabled }: Props) {
   const cameraInput = useRef<HTMLInputElement>(null);
-  const galleryInput = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -134,27 +127,16 @@ export default function PhotoCapture({
         ) : null}
       </div>
 
-      <div className={`grid w-full gap-2.5 ${allowGallery ? "grid-cols-2" : "grid-cols-1"}`}>
+      <div className="w-full">
         <button
           type="button"
           disabled={disabled || processing}
           onClick={startCamera}
-          className="flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl border border-plum/50 bg-plum/10 px-3 text-xs font-semibold text-plum transition-all hover:bg-plum/20 active:scale-[0.98] disabled:opacity-50 sm:flex-row sm:gap-2"
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-plum/50 bg-plum/10 px-3 text-sm font-semibold text-plum transition-all hover:bg-plum/20 active:scale-[0.98] disabled:opacity-50"
         >
           <Camera className="h-5 w-5" />
           {photo ? "Retake Photo" : "Take Photo"}
         </button>
-        {allowGallery ? (
-          <button
-            type="button"
-            disabled={disabled || processing}
-            onClick={() => galleryInput.current?.click()}
-            className="flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl border border-edge bg-abyss px-3 text-xs font-semibold text-mist transition-all hover:border-plum/50 hover:text-bone active:scale-[0.98] disabled:opacity-50 sm:flex-row sm:gap-2"
-          >
-            <ImageIcon className="h-5 w-5" />
-            From Gallery
-          </button>
-        ) : null}
       </div>
 
       <input
@@ -168,18 +150,6 @@ export default function PhotoCapture({
           e.target.value = "";
         }}
       />
-      {allowGallery ? (
-        <input
-          ref={galleryInput}
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={(e) => {
-            handleFile(e.target.files?.[0]);
-            e.target.value = "";
-          }}
-        />
-      ) : null}
 
       {error ? <p className="text-xs text-blood">{error}</p> : null}
 
