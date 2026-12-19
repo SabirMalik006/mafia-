@@ -109,6 +109,7 @@ export default function PlayView({ gameId, urlToken }: Props) {
       gameId={gameId}
       playerId={player.playerId}
       displayName={player.displayName}
+      photoUrl={player.photoUrl ?? ""}
       onLeave={() => {
         clearPlayer(gameId);
         setState("invalid");

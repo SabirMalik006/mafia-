@@ -1,22 +1,35 @@
 import { connectDB } from "@/lib/db";
 import { generatePlayerId, generateToken, hashToken } from "@/lib/auth";
+import { uploadToCloudinary } from "@/lib/cloudinary";
+import { randomDefaultName } from "@/lib/names";
 import { Game, Player } from "@/lib/models";
 import { apiError, errorMessage, json } from "@/lib/client";
 import type { JoinGameResponse } from "@/lib/types";
 
 type Ctx = { params: Promise<{ gameId: string }> };
 
-type JoinBody = {
-  displayName?: string;
-};
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 
 export async function POST(request: Request, ctx: Ctx): Promise<Response> {
   try {
     const { gameId } = await ctx.params;
-    const body = (await request.json().catch(() => ({}))) as JoinBody;
-    const displayName = (body.displayName ?? "").trim().slice(0, 24);
 
-    if (displayName.length < 2) return apiError("Display name must be at least 2 characters.");
+    const contentType = request.headers.get("content-type") ?? "";
+    if (!contentType.includes("multipart/form-data")) {
+      return apiError("Photo is required.");
+    }
+
+    const form = await request.formData();
+    const photo = form.get("photo");
+    if (!photo || typeof photo === "string" || photo.size === 0) {
+      return apiError("Take or choose a photo to join.");
+    }
+    if (photo.size > MAX_PHOTO_BYTES) {
+      return apiError("Photo is too large.");
+    }
+    if (!photo.type.startsWith("image/")) {
+      return apiError("Only image files are allowed.");
+    }
 
     await connectDB();
 
@@ -27,14 +40,18 @@ export async function POST(request: Request, ctx: Ctx): Promise<Response> {
       return apiError("This game is full.");
     }
 
+    const uploaded = await uploadToCloudinary(photo);
+
     const accessToken = generateToken();
     const playerId = generatePlayerId();
 
     const player = await Player.create({
       gameId: game.gameId,
       playerId,
-      displayName,
+      displayName: randomDefaultName(),
       accessTokenHash: hashToken(accessToken),
+      photoUrl: uploaded.url,
+      removed: false,
       assignedRole: null,
     });
 

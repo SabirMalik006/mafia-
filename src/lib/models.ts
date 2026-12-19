@@ -20,6 +20,9 @@ export type PlayerDoc = {
   playerId: string;
   displayName: string;
   accessTokenHash: string;
+  photoUrl: string;
+  removed: boolean;
+  removedAt: Date | null;
   assignedRole: AssignedRole | null;
   joinedAt: Date;
 };
@@ -64,6 +67,9 @@ const PlayerSchema = new Schema<PlayerDoc>({
   playerId: { type: String, required: true, unique: true, index: true },
   displayName: { type: String, required: true, trim: true },
   accessTokenHash: { type: String, required: true, index: true },
+  photoUrl: { type: String, default: "" },
+  removed: { type: Boolean, default: false, index: true },
+  removedAt: { type: Date, default: null },
   assignedRole: { type: AssignedRoleSchema, default: null },
   joinedAt: { type: Date, default: Date.now },
 });

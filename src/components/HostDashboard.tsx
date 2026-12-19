@@ -12,10 +12,11 @@ import {
   RefreshCw,
   Search,
   Share2,
+  UserCheck,
   Users,
   Flag,
 } from "lucide-react";
-import type { AssignedRole, HostGame, PlayerSummary, RoleConfig } from "@/lib/types";
+import type { AssignedRole, HostGame, PlayerSummary, RemovedPlayer, RoleConfig } from "@/lib/types";
 import { apiFetch, errorMessage } from "@/lib/client";
 import { validateRoleConfiguration } from "@/lib/roles";
 import PlayerCard from "./PlayerCard";
@@ -30,6 +31,7 @@ type Props = {
 export default function HostDashboard({ gameId, hostToken }: Props) {
   const [game, setGame] = useState<HostGame | null>(null);
   const [players, setPlayers] = useState<PlayerSummary[]>([]);
+  const [removedPlayers, setRemovedPlayers] = useState<RemovedPlayer[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [toast, setToast] = useState<string | null>(null);
@@ -56,12 +58,14 @@ export default function HostDashboard({ gameId, hostToken }: Props) {
     try {
       const [info, list] = await Promise.all([
         apiFetch<HostGame>(`/api/games/${gameId}`, { token: hostToken }),
-        apiFetch<{ players: PlayerSummary[] }>(`/api/games/${gameId}/players`, {
-          token: hostToken,
-        }),
+        apiFetch<{ players: PlayerSummary[]; removed: RemovedPlayer[] }>(
+          `/api/games/${gameId}/players`,
+          { token: hostToken }
+        ),
       ]);
       setGame(info);
       setPlayers(list.players);
+      setRemovedPlayers(list.removed ?? []);
       setLoadError(null);
       if (info.status !== "started") {
         setRoles(null);
@@ -212,6 +216,22 @@ export default function HostDashboard({ gameId, hostToken }: Props) {
     }
   }
 
+  async function allowPlayer(player: RemovedPlayer) {
+    setRemovingId(player.playerId);
+    try {
+      await apiFetch(`/api/games/${gameId}/players/${player.playerId}/allow`, {
+        method: "POST",
+        token: hostToken,
+      });
+      showToast(`${player.displayName} allowed back in`);
+      await refresh();
+    } catch (err) {
+      showToast(errorMessage(err));
+    } finally {
+      setRemovingId(null);
+    }
+  }
+
   async function removePlayer(player: PlayerSummary) {
     setRemovingId(player.playerId);
     try {
@@ -333,6 +353,60 @@ export default function HostDashboard({ gameId, hostToken }: Props) {
           </div>
         )}
       </Panel>
+
+      {removedPlayers.length > 0 ? (
+        <Panel className="mb-5 border-blood/30">
+          <div className="mb-3 flex items-center justify-between">
+            <SectionTitle>Removed Players · {removedPlayers.length}</SectionTitle>
+          </div>
+          <div className="space-y-2.5">
+            {removedPlayers.map((player) => (
+              <div
+                key={player.playerId}
+                className="flex items-center gap-3 rounded-xl border border-edge bg-abyss/60 p-3"
+              >
+                {player.photoUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={player.photoUrl}
+                    alt={player.displayName}
+                    className="h-10 w-10 shrink-0 rounded-xl border border-white/10 object-cover opacity-70 grayscale"
+                  />
+                ) : (
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-raised text-sm font-bold text-mist">
+                    {player.displayName.slice(0, 2).toUpperCase()}
+                  </span>
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-mist">
+                    {player.displayName}
+                  </p>
+                  <p className="font-mono text-[11px] tracking-wider text-mist/70">
+                    {player.playerId}
+                  </p>
+                </div>
+                {lobby ? (
+                  <Button
+                    variant="ghost"
+                    disabled={removingId === player.playerId}
+                    onClick={() => allowPlayer(player)}
+                    className="shrink-0 border-plum/50 text-plum"
+                  >
+                    <UserCheck className="h-4 w-4" /> Allow
+                  </Button>
+                ) : (
+                  <span className="shrink-0 text-[10px] tracking-widest text-mist/60 uppercase">
+                    Locked
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+          <p className="mt-3 text-xs text-mist/70">
+            Removed players can&apos;t rejoin until you allow them back.
+          </p>
+        </Panel>
+      ) : null}
 
       {lobby ? (
         <Panel className="mb-5">

@@ -54,13 +54,22 @@ export default function PlayerCard({
         } ${isMe ? "border-plum/50 shadow-[0_0_0_1px_rgba(139,92,246,0.25),0_12px_32px_-20px_rgba(139,92,246,0.9)]" : ""}`}
       >
         <div className="flex items-center gap-3">
-          <span
-            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-sm font-bold text-white ${avatarGradient(
-              player.playerId
-            )}`}
-          >
-            {initialsOf(player.displayName)}
-          </span>
+          {player.photoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={player.photoUrl}
+              alt={player.displayName}
+              className="h-11 w-11 shrink-0 rounded-xl border border-white/10 object-cover"
+            />
+          ) : (
+            <span
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-sm font-bold text-white ${avatarGradient(
+                player.playerId
+              )}`}
+            >
+              {initialsOf(player.displayName)}
+            </span>
+          )}
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">

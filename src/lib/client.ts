@@ -21,13 +21,14 @@ type RequestOptions = {
 
 export async function apiFetch<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = "GET", body, token } = options;
+  const isForm = typeof FormData !== "undefined" && body instanceof FormData;
   const response = await fetch(path, {
     method,
     headers: {
-      "content-type": "application/json",
+      ...(isForm ? {} : { "content-type": "application/json" }),
       ...(token ? { authorization: `Bearer ${token}` } : {}),
     },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: body === undefined ? undefined : isForm ? (body as FormData) : JSON.stringify(body),
     cache: "no-store",
   });
   const data = (await response.json().catch(() => ({}))) as T & { error?: string };
@@ -44,6 +45,7 @@ export type StoredPlayer = {
   token: string;
   playerId: string;
   displayName: string;
+  photoUrl?: string;
 };
 
 export function getHostToken(gameId: string): string | null {
@@ -86,6 +88,46 @@ export function randomDefaultName(): string {
   const a = first[Math.floor(Math.random() * first.length)];
   const b = second[Math.floor(Math.random() * second.length)];
   return `${a}${b}`;
+}
+
+export type CompressedPhoto = {
+  dataUrl: string;
+  blob: Blob;
+};
+
+export async function compressImage(file: File, max = 720, quality = 0.85): Promise<CompressedPhoto> {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error("Could not read the photo."));
+      img.src = objectUrl;
+    });
+
+    const scale = Math.min(1, max / Math.max(image.width, image.height));
+    const width = Math.max(1, Math.round(image.width * scale));
+    const height = Math.max(1, Math.round(image.height * scale));
+
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas is not supported.");
+    ctx.drawImage(image, 0, 0, width, height);
+
+    const dataUrl = canvas.toDataURL("image/jpeg", quality);
+    const blob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(
+        (b) => (b ? resolve(b) : reject(new Error("Could not process the photo."))),
+        "image/jpeg",
+        quality
+      );
+    });
+    return { dataUrl, blob };
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
 }
 
 export function initialsOf(name: string): string {

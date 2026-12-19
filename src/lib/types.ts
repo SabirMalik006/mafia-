@@ -20,7 +20,23 @@ export type AssignedRole = {
 export type PlayerSummary = {
   playerId: string;
   displayName: string;
+  photoUrl: string;
   joinedAt: string;
+};
+
+export type RemovedPlayer = {
+  playerId: string;
+  displayName: string;
+  photoUrl: string;
+  removedAt: string | null;
+};
+
+export type MeResponse = {
+  status: "active" | "removed";
+  playerId: string;
+  displayName: string;
+  photoUrl: string;
+  gameStatus: GameStatus;
 };
 
 export type PublicGame = {

@@ -9,6 +9,7 @@ import {
   Pencil,
   RefreshCw,
   Share2,
+  ShieldOff,
   Users,
 } from "lucide-react";
 import type { PlayerSummary, PublicGame } from "@/lib/types";
@@ -21,11 +22,18 @@ type Props = {
   gameId: string;
   playerId: string;
   displayName: string;
+  photoUrl?: string;
   token?: string;
   onLeave?: () => void;
 };
 
-export default function PlayerLobby({ gameId, playerId, displayName, onLeave }: Props) {
+export default function PlayerLobby({
+  gameId,
+  playerId,
+  displayName,
+  photoUrl = "",
+  onLeave,
+}: Props) {
   const [game, setGame] = useState<PublicGame | null>(null);
   const [players, setPlayers] = useState<PlayerSummary[]>([]);
   const [status, setStatus] = useState<string>("loading");
@@ -55,8 +63,12 @@ export default function PlayerLobby({ gameId, playerId, displayName, onLeave }: 
       setGame(info);
       setPlayers(list.players);
       setStatus("ready");
-    } catch {
-      setStatus("error");
+    } catch (err) {
+      if (err instanceof Error && err.message.includes("removed")) {
+        setStatus("removed");
+      } else {
+        setStatus("error");
+      }
     }
   }, [gameId, token]);
 
@@ -148,6 +160,31 @@ export default function PlayerLobby({ gameId, playerId, displayName, onLeave }: 
     );
   }
 
+  if (status === "removed") {
+    return (
+      <div className="mx-auto max-w-md px-4 py-20 text-center">
+        <div className="glass rounded-3xl p-6">
+          <span className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-blood/40 bg-blood/10">
+            <ShieldOff className="h-8 w-8 text-blood" />
+          </span>
+          <h1 className="font-display text-xl font-bold text-bone">Removed by host</h1>
+          <p className="mt-2 text-sm leading-relaxed text-mist">
+            The host removed you from this game. You will rejoin automatically as soon as the
+            host allows you back.
+          </p>
+          <div className="mt-5 flex items-center justify-center gap-2 text-xs text-mist">
+            <motion.span
+              animate={{ rotate: 360 }}
+              transition={{ repeat: Infinity, duration: 1.1, ease: "linear" }}
+              className="h-4 w-4 rounded-full border-2 border-plum/30 border-t-plum"
+            />
+            Waiting for host&rsquo;s approval&hellip;
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (status === "error" || !game) {
     return (
       <div className="mx-auto max-w-md py-20 text-center">
@@ -204,6 +241,14 @@ export default function PlayerLobby({ gameId, playerId, displayName, onLeave }: 
       <Panel className="mb-6">
         <SectionTitle>Your Identity</SectionTitle>
         <div className="flex items-center gap-3">
+          {myPlayer?.photoUrl || photoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={myPlayer?.photoUrl || photoUrl}
+              alt="Your photo"
+              className="h-14 w-14 shrink-0 rounded-2xl border border-white/10 object-cover"
+            />
+          ) : null}
           <div className="min-w-0 flex-1">
             {editing ? (
               <div className="flex gap-2">

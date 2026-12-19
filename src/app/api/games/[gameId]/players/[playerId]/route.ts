@@ -45,7 +45,10 @@ export async function DELETE(request: Request, ctx: Ctx): Promise<Response> {
     if (game.hostTokenHash !== hashed) return apiError("Unauthorized.", 401);
     if (game.status !== "lobby") return apiError("The player list is locked.");
 
-    const removed = await Player.findOneAndDelete({ gameId, playerId });
+    const removed = await Player.findOneAndUpdate(
+      { gameId, playerId, removed: false },
+      { $set: { removed: true, removedAt: new Date() } }
+    );
     if (!removed) return apiError("Player not found.", 404);
 
     game.playerIds = game.playerIds.filter((id) => id !== playerId);
