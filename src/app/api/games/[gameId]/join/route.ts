@@ -63,6 +63,7 @@ export async function POST(request: Request, ctx: Ctx): Promise<Response> {
       playerId: player.playerId,
       displayName: player.displayName,
       accessToken,
+      photoUrl: player.photoUrl,
     };
     return json(response, 201);
   } catch (err) {

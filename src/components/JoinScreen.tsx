@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowLeft, Loader2, ShieldOff } from "lucide-react";
-import type { MeResponse, PublicGame } from "@/lib/types";
+import type { JoinGameResponse, MeResponse, PublicGame } from "@/lib/types";
 import {
   apiFetch,
   clearPlayer,
@@ -112,18 +112,16 @@ export default function JoinScreen({ gameId }: Props) {
     try {
       const form = new FormData();
       form.append("photo", photo.blob, "photo.jpg");
-      const joined = await apiFetch<{
-        gameId: string;
-        playerId: string;
-        displayName: string;
-        accessToken: string;
-      }>(`/api/games/${gameId}/join`, { method: "POST", body: form });
+      const joined = await apiFetch<JoinGameResponse>(`/api/games/${gameId}/join`, {
+        method: "POST",
+        body: form,
+      });
 
       const stored: StoredPlayer = {
         token: joined.accessToken,
         playerId: joined.playerId,
         displayName: joined.displayName,
-        photoUrl: "",
+        photoUrl: joined.photoUrl ?? "",
       };
       setPlayer(gameId, stored);
       setPlayerState(stored);

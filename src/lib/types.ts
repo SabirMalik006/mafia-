@@ -63,6 +63,7 @@ export type JoinGameResponse = {
   playerId: string;
   displayName: string;
   accessToken: string;
+  photoUrl?: string;
 };
 
 export type RoleResponse = {
