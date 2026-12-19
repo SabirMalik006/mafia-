@@ -3,6 +3,7 @@ import { bearerToken, hashToken } from "@/lib/auth";
 import { Game, Player } from "@/lib/models";
 import {
   buildRolePool,
+  normalizeRoleConfig,
   totalRoleCount,
   validateRoleConfiguration,
 } from "@/lib/roles";
@@ -31,16 +32,18 @@ export async function POST(request: Request, ctx: Ctx): Promise<Response> {
     if (game.hostTokenHash !== hashed) return apiError("Unauthorized.", 401);
     if (game.status !== "lobby") return apiError("This game has already started.");
 
-    const players = await Player.find({ gameId }).sort({ joinedAt: 1 });
+    const players = await Player.find({ gameId, removed: { $ne: true } }).sort({
+      joinedAt: 1,
+    });
     if (players.length < 2) return apiError("At least 2 players are required to start.");
     if (game.maxPlayers > 0 && players.length > game.maxPlayers) {
       return apiError("More players joined than the maximum allowed.");
     }
 
     const body = (await request.json().catch(() => ({}))) as StartBody;
-    const config = Array.isArray(body.roleConfiguration)
-      ? body.roleConfiguration
-      : (game.roleConfiguration as RoleConfig[]);
+    const config = normalizeRoleConfig(
+      Array.isArray(body.roleConfiguration) ? body.roleConfiguration : game.roleConfiguration
+    );
     const autoFill =
       typeof body.autoFillCivilians === "boolean"
         ? body.autoFillCivilians

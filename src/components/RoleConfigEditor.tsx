@@ -9,14 +9,22 @@ type Props = {
   onChange: (value: RoleConfig[]) => void;
   disabled?: boolean;
   playerCount: number;
+  autoFill?: boolean;
 };
 
 function teamForName(name: string): RoleConfig["team"] {
   return /mafia|killer|godfather/i.test(name) ? "mafia" : "town";
 }
 
-export default function RoleConfigEditor({ value, onChange, disabled, playerCount }: Props) {
+export default function RoleConfigEditor({
+  value,
+  onChange,
+  disabled,
+  playerCount,
+  autoFill = true,
+}: Props) {
   const total = value.reduce((sum, role) => sum + role.count, 0);
+  const overLimit = total > playerCount && playerCount > 0 && !autoFill;
 
   function update(index: number, patch: Partial<RoleConfig>) {
     onChange(
@@ -50,10 +58,11 @@ export default function RoleConfigEditor({ value, onChange, disabled, playerCoun
         </span>
         <span
           className={`text-xs font-semibold ${
-            total > playerCount && playerCount > 0 ? "text-blood" : "text-plum"
+            overLimit ? "text-blood" : "text-plum"
           }`}
         >
           {total}/{playerCount || "?"}
+          {!overLimit && total > playerCount && playerCount > 0 ? " · auto-fit" : ""}
         </span>
       </div>
 

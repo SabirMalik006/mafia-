@@ -95,7 +95,11 @@ export type CompressedPhoto = {
   blob: Blob;
 };
 
-export async function compressImage(file: File, max = 720, quality = 0.85): Promise<CompressedPhoto> {
+export async function compressImage(
+  file: File | Blob,
+  max = 720,
+  quality = 0.85
+): Promise<CompressedPhoto> {
   const objectUrl = URL.createObjectURL(file);
   try {
     const image = await new Promise<HTMLImageElement>((resolve, reject) => {

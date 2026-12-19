@@ -28,7 +28,11 @@ export default function CreatePage() {
     setError(null);
 
     const total = totalRoleCount(config);
-    if (total > maxPlayersNum && maxPlayersNum > 0) {
+    if (maxPlayersNum === 1) {
+      setError("Max players must be at least 2, or 0 for unlimited.");
+      return;
+    }
+    if (!autoFill && total > maxPlayersNum && maxPlayersNum > 0) {
       setError(`Configured roles (${total}) exceed max players (${maxPlayersNum}).`);
       return;
     }
@@ -100,7 +104,9 @@ export default function CreatePage() {
                   <button
                     type="button"
                     aria-label="Decrease maximum players"
-                    onClick={() => setMaxPlayers(String(Math.max(0, maxPlayersNum - 1)))}
+                    onClick={() =>
+                      setMaxPlayers(maxPlayersNum <= 2 ? "0" : String(maxPlayersNum - 1))
+                    }
                     className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-edge bg-abyss/80 text-mist transition-all hover:border-plum/60 hover:text-bone active:scale-95"
                   >
                     <Minus className="h-4 w-4" />
@@ -117,14 +123,20 @@ export default function CreatePage() {
                   <button
                     type="button"
                     aria-label="Increase maximum players"
-                    onClick={() => setMaxPlayers(String(Math.min(100, maxPlayersNum + 1)))}
+                    onClick={() =>
+                      setMaxPlayers(
+                        maxPlayersNum === 0
+                          ? "2"
+                          : String(Math.min(100, maxPlayersNum === 1 ? 2 : maxPlayersNum + 1))
+                      )
+                    }
                     className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-edge bg-abyss/80 text-mist transition-all hover:border-plum/60 hover:text-bone active:scale-95"
                   >
                     <Plus className="h-4 w-4" />
                   </button>
                 </div>
                 <span className="mt-1 block text-xs text-mist/70">
-                  0 or empty = unlimited players.
+                  0 or empty = unlimited players. Minimum 2 if set.
                 </span>
               </div>
             </div>
@@ -132,7 +144,12 @@ export default function CreatePage() {
 
           <Panel>
             <SectionTitle>Role Configuration</SectionTitle>
-            <RoleConfigEditor value={config} onChange={setConfig} playerCount={maxPlayersNum} />
+            <RoleConfigEditor
+              value={config}
+              onChange={setConfig}
+              playerCount={maxPlayersNum}
+              autoFill={autoFill}
+            />
 
             <label className="mt-4 flex items-center gap-3 rounded-xl border border-edge bg-abyss/60 px-3 py-3">
               <input

@@ -26,7 +26,7 @@ export async function GET(request: Request, ctx: Ctx): Promise<Response> {
     if (game.hostTokenHash !== hashed) return apiError("Unauthorized.", 401);
     if (game.status === "lobby") return apiError("The game has not started yet.");
 
-    const players = await Player.find({ gameId })
+    const players = await Player.find({ gameId, removed: { $ne: true } })
       .sort({ joinedAt: 1 })
       .select({ playerId: 1, displayName: 1, assignedRole: 1 })
       .lean();

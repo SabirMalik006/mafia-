@@ -10,6 +10,7 @@ export type GameDoc = {
   roleConfiguration: RoleConfig[];
   autoFillCivilians: boolean;
   maxPlayers: number;
+  allowGalleryUpload: boolean;
   status: GameStatus;
   createdAt: Date;
   startedAt: Date | null;
@@ -57,6 +58,7 @@ const GameSchema = new Schema<GameDoc>({
   roleConfiguration: { type: [RoleConfigSchema], default: [] },
   autoFillCivilians: { type: Boolean, default: true },
   maxPlayers: { type: Number, default: 0, min: 0 },
+  allowGalleryUpload: { type: Boolean, default: true },
   status: { type: String, enum: ["lobby", "started", "completed"], default: "lobby" },
   createdAt: { type: Date, default: Date.now },
   startedAt: { type: Date, default: null },

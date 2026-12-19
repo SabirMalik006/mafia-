@@ -45,6 +45,7 @@ export type PublicGame = {
   status: GameStatus;
   playerCount: number;
   maxPlayers: number;
+  allowGalleryUpload: boolean;
 };
 
 export type HostGame = PublicGame & {
